@@ -17,7 +17,7 @@ Dependencies point one way: `poller` -> `exporter` -> `clickup`. Only `config.ts
 - `src/index.ts`: entry point. Starts the poller.
 - `src/config.ts`: `loadConfig` validates the settings (zod). Nothing reads the environment at import; only `src/index.ts` loads `.env`.
 - `src/clickup/client.ts`: HTTP request, auth, retry on 429
-- `src/clickup/api.ts`: ClickUp API v2 calls (folders, lists, tasks, tags, comments)
+- `src/clickup/api.ts`: ClickUp API v2 calls (folders, lists, statuses, tasks, tags, comments)
 - `src/clickup/types.ts`: API response types
 - `src/poller/poller.ts`: `createPoller` (tag, status or all selection; `tick`/`start`/`stop`), tag claim and rollback, cleanup call; `runPoller` is the app's loop
 - `src/poller/handler.ts`: the `TaskHandler` type and the default export handler. A throw rolls the tags back.

@@ -114,7 +114,7 @@ src/
   config.ts            Checks the settings (loadConfig). It does not read them at import.
   clickup/
     client.ts          Sends requests to ClickUp. It retries when the rate limit is reached.
-    api.ts             The ClickUp calls (folders, lists, tasks, tags, comments).
+    api.ts             The ClickUp calls (folders, lists, statuses, tasks, tags, comments).
     types.ts           The types of the ClickUp responses.
   poller/
     poller.ts          The poll loop (createPoller). It changes the tags and starts the cleanup.

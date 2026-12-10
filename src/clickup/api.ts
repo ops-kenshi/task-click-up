@@ -1,5 +1,5 @@
 import type { Request } from "./client.js";
-import type { ClickUpComment, ClickUpTask, TaskDetail } from "./types.js";
+import type { ClickUpComment, ClickUpFolder, ClickUpList, ClickUpTask, TaskDetail } from "./types.js";
 
 export type Api = ReturnType<typeof createApi>;
 
@@ -102,5 +102,34 @@ export function createApi(request: Request) {
     return comments;
   }
 
-  return { resolveFolderId, getListIds, getTasks, getTasksWithTag, addTag, removeTag, getTask, getComments, getReplies };
+  const getFolder = (folderId: string) => request<ClickUpFolder>(`/folder/${folderId}`);
+
+  const getList = (listId: string) => request<ClickUpList>(`/list/${listId}`);
+
+  // The status must exist in the task's list (case-insensitive).
+  const setStatus = (taskId: string, status: string) =>
+    request(`/task/${taskId}`, { method: "PUT", body: JSON.stringify({ status }) });
+
+  // Adds a plain-text comment. It does not notify the task's watchers.
+  const addComment = (taskId: string, text: string) =>
+    request<{ id: string | number }>(`/task/${taskId}/comment`, {
+      method: "POST",
+      body: JSON.stringify({ comment_text: text, notify_all: false }),
+    });
+
+  return {
+    resolveFolderId,
+    getListIds,
+    getFolder,
+    getList,
+    getTasks,
+    getTasksWithTag,
+    getTask,
+    setStatus,
+    addTag,
+    removeTag,
+    getComments,
+    getReplies,
+    addComment,
+  };
 }

@@ -31,3 +31,26 @@ export interface ClickUpComment {
   date: string;
   reply_count?: number | string;
 }
+
+export interface ClickUpStatus {
+  status: string;
+  // "open", "custom", "done" or "closed".
+  type?: string;
+  orderindex?: number;
+  color?: string;
+}
+
+export interface ClickUpList {
+  id: string;
+  name: string;
+  // Present when the list has its own statuses.
+  statuses?: ClickUpStatus[];
+}
+
+export interface ClickUpFolder {
+  id: string;
+  name: string;
+  // Present when the lists use the folder's statuses.
+  statuses?: ClickUpStatus[];
+  lists: ClickUpList[];
+}
