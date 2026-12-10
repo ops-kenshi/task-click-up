@@ -37,6 +37,7 @@ export async function localizeImages(
   const matches = [...markdown.matchAll(pattern)];
   let result = markdown;
   for (const [full, alt, url] of matches) {
+    if (!url) continue;
     try {
       const local = await download(url, assetsDir, used);
       result = result.replace(full, () => `![${alt}](${local})`);

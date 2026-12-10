@@ -60,6 +60,7 @@ export async function getComments(taskId: string): Promise<ClickUpComment[]> {
     all.push(...comments);
     if (comments.length < 25) break;
     const last = comments[comments.length - 1];
+    if (!last) break;
     query = `?start=${last.date}&start_id=${last.id}`;
   }
   return all;
