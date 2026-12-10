@@ -24,9 +24,19 @@ export interface TaskDetail extends ClickUpTask {
   list: { id: string; name?: string };
 }
 
+// A piece of a comment's rich text: text with inline attributes (bold, italic, code, strike, link), or a "\n"
+// whose attributes are its line's (list, header, blockquote); also images and other embeds by `type`.
+export interface ClickUpCommentBlock {
+  text?: string;
+  type?: string;
+  attributes?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 export interface ClickUpComment {
   id: string;
   comment_text: string;
+  comment?: ClickUpCommentBlock[];
   user?: { username: string };
   date: string;
   reply_count?: number | string;

@@ -1,5 +1,5 @@
 import type { Request } from "./client.js";
-import type { ClickUpComment, ClickUpFolder, ClickUpList, ClickUpTask, TaskDetail } from "./types.js";
+import type { ClickUpComment, ClickUpCommentBlock, ClickUpFolder, ClickUpList, ClickUpTask, TaskDetail } from "./types.js";
 
 export type Api = ReturnType<typeof createApi>;
 
@@ -110,11 +110,11 @@ export function createApi(request: Request) {
   const setStatus = (taskId: string, status: string) =>
     request(`/task/${taskId}`, { method: "PUT", body: JSON.stringify({ status }) });
 
-  // Adds a plain-text comment. It does not notify the task's watchers.
-  const addComment = (taskId: string, text: string) =>
+  // Adds a comment: plain text, or rich text as comment blocks. It does not notify the task's watchers.
+  const addComment = (taskId: string, text: string | ClickUpCommentBlock[]) =>
     request<{ id: string | number }>(`/task/${taskId}/comment`, {
       method: "POST",
-      body: JSON.stringify({ comment_text: text, notify_all: false }),
+      body: JSON.stringify({ ...(typeof text === "string" ? { comment_text: text } : { comment: text }), notify_all: false }),
     });
 
   // Replaces a comment's text.

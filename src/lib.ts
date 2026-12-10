@@ -5,6 +5,7 @@ export { createClient, type ClientOptions, type Fetch, type Request } from "./cl
 export { createApi, query, type Api, type TaskQuery } from "./clickup/api.js";
 export type {
   ClickUpComment,
+  ClickUpCommentBlock,
   ClickUpFolder,
   ClickUpList,
   ClickUpStatus,
