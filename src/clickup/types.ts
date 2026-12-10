@@ -5,10 +5,13 @@ export interface ClickUpTask {
   description?: string;
   tags: { name: string }[];
   list: { id: string };
+  custom_id?: string | null;
+  status?: { status: string; type?: string };
+  // Milliseconds since the epoch, as a string.
+  date_updated?: string;
 }
 
 export interface TaskDetail extends ClickUpTask {
-  status?: { status: string };
   creator?: { username: string };
   assignees: { username: string }[];
   priority?: { priority: string } | null;

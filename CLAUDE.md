@@ -1,6 +1,6 @@
 # task-clickup
 
-TypeScript worker. It polls ClickUp lists for tasks with a trigger tag, swaps the tag to an ongoing tag, and exports each task to Markdown with its assets.
+TypeScript worker. It polls ClickUp lists for tasks with a trigger tag, swaps the tag to an ongoing tag, and exports each task to Markdown with its assets. In status mode (`CLICKUP_SELECT=status`) it reads tasks by status and changes nothing in ClickUp.
 
 ## Commands
 
@@ -19,7 +19,7 @@ Dependencies point one way: `poller` -> `exporter` -> `clickup`. Only `config.ts
 - `src/clickup/client.ts`: HTTP request, auth, retry on 429
 - `src/clickup/api.ts`: ClickUp API v2 calls (folders, lists, tasks, tags, comments)
 - `src/clickup/types.ts`: API response types
-- `src/poller/poller.ts`: poll loop, tag claim and rollback, cleanup call
+- `src/poller/poller.ts`: `createPoller` (tag, status or all selection; `tick`/`start`/`stop`), tag claim and rollback, cleanup call; `runPoller` is the app's loop
 - `src/poller/handler.ts`: the `TaskHandler` type and the default export handler. A throw rolls the tags back.
 - `src/exporter/exporter.ts`: exports one task (orchestrates the files below)
 - `src/exporter/assets.ts`: downloads attachments and rewrites image links

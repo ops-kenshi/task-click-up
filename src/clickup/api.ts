@@ -3,6 +3,31 @@ import type { ClickUpComment, ClickUpTask, TaskDetail } from "./types.js";
 
 export type Api = ReturnType<typeof createApi>;
 
+export interface TaskQuery {
+  // A task matches if it has any of these tags.
+  tags?: string[];
+  // A task matches if its status is any of these (case-insensitive in ClickUp).
+  statuses?: string[];
+  // Only tasks updated after this time (milliseconds since the epoch).
+  updatedSince?: number;
+  includeClosed?: boolean;
+}
+
+type Param = string | number | boolean | string[] | undefined;
+
+// Builds a query string. Arrays become `key[]=a&key[]=b`, as ClickUp expects.
+export function query(params: Record<string, Param>): string {
+  const parts: string[] = [];
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    const values = Array.isArray(value) ? value : [value];
+    const name = Array.isArray(value) ? `${key}[]` : key;
+    // Names are our own constants, so they stay as written (`tags[]`, not `tags%5B%5D`).
+    for (const v of values) parts.push(`${name}=${encodeURIComponent(String(v))}`);
+  }
+  return parts.length ? `?${parts.join("&")}` : "";
+}
+
 export function createApi(request: Request) {
   async function resolveFolderId(teamId: string, folderName: string): Promise<string> {
     const { spaces } = await request<{ spaces: { id: string }[] }>(`/team/${teamId}/space?archived=false`);
@@ -21,12 +46,23 @@ export function createApi(request: Request) {
     return lists.map((l) => l.id);
   }
 
-  async function getTasksWithTag(listIds: string[], tag: string, includeClosed = false): Promise<ClickUpTask[]> {
+  // Tasks of the lists that match the query, most recently updated first in each list. Pages of 100.
+  async function getTasks(listIds: string[], q: TaskQuery = {}): Promise<ClickUpTask[]> {
     const tasks: ClickUpTask[] = [];
     for (const listId of listIds) {
       for (let page = 0; ; page++) {
         const { tasks: batch } = await request<{ tasks: ClickUpTask[] }>(
-          `/list/${listId}/task?archived=false&subtasks=true&page=${page}&include_closed=${includeClosed}&tags[]=${encodeURIComponent(tag)}`,
+          `/list/${listId}/task` +
+            query({
+              archived: false,
+              subtasks: true,
+              order_by: "updated",
+              page,
+              include_closed: q.includeClosed ?? false,
+              tags: q.tags?.length ? q.tags : undefined,
+              statuses: q.statuses?.length ? q.statuses : undefined,
+              date_updated_gt: q.updatedSince,
+            }),
         );
         tasks.push(...batch);
         if (batch.length < 100) break;
@@ -34,6 +70,9 @@ export function createApi(request: Request) {
     }
     return tasks;
   }
+
+  const getTasksWithTag = (listIds: string[], tag: string, includeClosed = false) =>
+    getTasks(listIds, { tags: [tag], includeClosed });
 
   const addTag = (taskId: string, tag: string) =>
     request(`/task/${taskId}/tag/${encodeURIComponent(tag)}`, { method: "POST" });
@@ -63,5 +102,5 @@ export function createApi(request: Request) {
     return comments;
   }
 
-  return { resolveFolderId, getListIds, getTasksWithTag, addTag, removeTag, getTask, getComments, getReplies };
+  return { resolveFolderId, getListIds, getTasks, getTasksWithTag, addTag, removeTag, getTask, getComments, getReplies };
 }

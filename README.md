@@ -2,6 +2,8 @@
 
 This app looks for tasks in a ClickUp folder. It finds tasks that have a trigger tag (default: `ai_ready`). It changes the tag to an ongoing tag (default: `ai_ongoing`). Then it saves each task as a Markdown file with its assets.
 
+The app can also select tasks by status (see Status mode). In this mode, it does not change the tasks in ClickUp.
+
 ## Requirements
 
 - Node.js 20 or later
@@ -40,6 +42,8 @@ Set these variables in the `.env` file.
 | `CLICKUP_LIST_IDS` | Optional. List IDs, separated by commas. If you set it, the app watches only these lists and does not read the folder. Use it for lists in nested folders. The folder name is still the name of the output folder. | Empty |
 | `CLICKUP_TRIGGER_TAG` | The tag that shows a task is ready. | `ai_ready` |
 | `CLICKUP_ONGOING_TAG` | The tag that the app adds when it takes a task. | `ai_ongoing` |
+| `CLICKUP_SELECT` | How the app selects tasks: `tag` or `status`. See Status mode. | `tag` |
+| `CLICKUP_STATUSES` | Status names, separated by commas. The app uses them when `CLICKUP_SELECT` is `status`. Then they are required. | Empty |
 | `OUTPUT_DIR` | The folder where the app saves the tasks. | `./output` |
 | `POLL_INTERVAL_SECONDS` | The number of seconds between checks. If the value is `0`, the app runs one time and stops. Use `0` with cron. | `60` |
 
@@ -52,6 +56,16 @@ Set these variables in the `.env` file.
    2. It removes the trigger tag.
    3. It saves the task to the output folder (see Output).
 4. If the save fails, the app puts the tags back. The app tries the task again at the next check.
+
+## Status mode
+
+Set `CLICKUP_SELECT=status` and `CLICKUP_STATUSES`. Then the app does these steps:
+
+1. At the first check, it gets all tasks that have one of the statuses. This includes closed tasks.
+2. At each subsequent check, it gets only the tasks that changed after the start of the previous check.
+3. It saves each task to the output folder (see Output).
+
+In this mode, the app does not change tags or statuses in ClickUp. It does not remove old exports (see Cleanup).
 
 ## Output
 
@@ -70,7 +84,7 @@ The app saves each task in this structure:
 
 ## Cleanup
 
-At each check, the app gets all tasks that have the ongoing tag. This includes closed tasks and subtasks. The app deletes each export folder whose task does not have the ongoing tag.
+Cleanup occurs only in tag mode. At each check, the app gets all tasks that have the ongoing tag. This includes closed tasks and subtasks. The app deletes each export folder whose task does not have the ongoing tag.
 
 - To delete the export of a task, remove the ongoing tag from the task in ClickUp. The app deletes the folder at the next check.
 - If a request to ClickUp fails, the app deletes nothing.
@@ -85,6 +99,8 @@ The ClickUp API allows 100 requests each minute for each token on the Free, Unli
 One exported task uses at least 5 requests. If you add the trigger tag to many tasks at the same time, the app can wait for the rate limit.
 
 ## Customization
+
+To use the poll loop in your own code, call `createPoller` in `src/poller/poller.ts`. Give it the lists, a selection (`tag`, `status`, or `all`), and your functions. Its `tick` function does one check. Its `start` function checks in a loop until you call `stop`.
 
 Put your task logic in a function of the type `TaskHandler` (in `src/poller/handler.ts`). Then give the function to `runPoller` in `src/index.ts`. The default handler is `createExportHandler`. It calls `exportTask` in `src/exporter/exporter.ts`.
 
@@ -101,7 +117,7 @@ src/
     api.ts             The ClickUp calls (folders, lists, tasks, tags, comments).
     types.ts           The types of the ClickUp responses.
   poller/
-    poller.ts          The poll loop. It changes the tags and starts the cleanup.
+    poller.ts          The poll loop (createPoller). It changes the tags and starts the cleanup.
     handler.ts         The logic for each task.
   exporter/
     exporter.ts        Saves one task.
