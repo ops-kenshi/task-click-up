@@ -21,7 +21,7 @@ Dependencies point one way: `poller` -> `exporter` -> `clickup`. Only `config.ts
 - `src/clickup/types.ts`: API response types
 - `src/poller/poller.ts`: `createPoller` (tag, status or all selection; `tick`/`start`/`stop`), tag claim and rollback, cleanup call; `runPoller` is the app's loop
 - `src/poller/handler.ts`: the `TaskHandler` type and the default export handler. A throw rolls the tags back.
-- `src/exporter/exporter.ts`: exports one task (orchestrates the files below)
+- `src/exporter/exporter.ts`: exports one task (orchestrates the files below); `taskMarkdown` renders a task's Markdown without downloading or writing anything
 - `src/exporter/assets.ts`: downloads attachments and rewrites image links
 - `src/exporter/markdown.ts`: renders `task.md`
 - `src/exporter/paths.ts`: file name cleaning and the output folder path

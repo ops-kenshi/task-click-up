@@ -120,7 +120,7 @@ src/
     poller.ts          The poll loop (createPoller). It changes the tags and starts the cleanup.
     handler.ts         The logic for each task.
   exporter/
-    exporter.ts        Saves one task.
+    exporter.ts        Saves one task. taskMarkdown makes the Markdown of a task and saves nothing.
     assets.ts          Downloads the attachments and the images.
     markdown.ts        Makes the task.md file.
     paths.ts           Makes the file names and the output path.
