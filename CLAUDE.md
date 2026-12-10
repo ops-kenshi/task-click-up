@@ -15,12 +15,12 @@ Node is installed through nvm. Run `source ~/.nvm/nvm.sh && nvm use 20` first.
 Dependencies point one way: `poller` -> `exporter` -> `clickup`. Only `config.ts` is shared.
 
 - `src/index.ts`: entry point. Starts the poller.
-- `src/config.ts`: reads and validates `.env` (zod)
+- `src/config.ts`: `loadConfig` validates the settings (zod). Nothing reads the environment at import; only `src/index.ts` loads `.env`.
 - `src/clickup/client.ts`: HTTP request, auth, retry on 429
 - `src/clickup/api.ts`: ClickUp API v2 calls (folders, lists, tasks, tags, comments)
 - `src/clickup/types.ts`: API response types
 - `src/poller/poller.ts`: poll loop, tag claim and rollback, cleanup call
-- `src/poller/handler.ts`: per-task logic. A throw rolls the tags back.
+- `src/poller/handler.ts`: the `TaskHandler` type and the default export handler. A throw rolls the tags back.
 - `src/exporter/exporter.ts`: exports one task (orchestrates the files below)
 - `src/exporter/assets.ts`: downloads attachments and rewrites image links
 - `src/exporter/markdown.ts`: renders `task.md`

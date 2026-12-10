@@ -86,14 +86,16 @@ One exported task uses at least 5 requests. If you add the trigger tag to many t
 
 ## Customization
 
-Put your task logic in `src/poller/handler.ts`, in the `handleTask` function. At this time, the function calls `exportTask` in `src/exporter/exporter.ts`.
+Put your task logic in a function of the type `TaskHandler` (in `src/poller/handler.ts`). Then give the function to `runPoller` in `src/index.ts`. The default handler is `createExportHandler`. It calls `exportTask` in `src/exporter/exporter.ts`.
+
+The modules do not read the environment when you import them. `src/index.ts` loads `.env`, calls `loadConfig`, and makes the ClickUp client with `createClient`. Other code can import the modules and give its own configuration.
 
 ## Project structure
 
 ```
 src/
   index.ts             Entry point. It starts the poller.
-  config.ts            Reads and checks the .env file.
+  config.ts            Checks the settings (loadConfig). It does not read them at import.
   clickup/
     client.ts          Sends requests to ClickUp. It retries when the rate limit is reached.
     api.ts             The ClickUp calls (folders, lists, tasks, tags, comments).

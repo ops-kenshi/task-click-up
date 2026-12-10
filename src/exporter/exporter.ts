@@ -1,15 +1,15 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { download, localizeImages } from "./assets.js";
-import { getComments, getReplies, getTask } from "../clickup/api.js";
+import type { Api } from "../clickup/api.js";
 import { renderComment, renderTask } from "./markdown.js";
-import { outputRoot, safeName } from "./paths.js";
+import { safeName } from "./paths.js";
 
 const byDate = (a: { date: string }, b: { date: string }): number => Number(a.date) - Number(b.date);
 
-export async function exportTask(taskId: string): Promise<string> {
-  const task = await getTask(taskId);
-  const taskDir = path.join(outputRoot(), `${safeName(task.name)} (${task.id})`);
+export async function exportTask(api: Api, taskId: string, root: string): Promise<string> {
+  const task = await api.getTask(taskId);
+  const taskDir = path.join(root, `${safeName(task.name)} (${task.id})`);
   const assetsDir = path.join(taskDir, "assets");
   await rm(taskDir, { recursive: true, force: true });
   const used = new Set<string>();
@@ -30,12 +30,12 @@ export async function exportTask(taskId: string): Promise<string> {
     }
   }
 
-  const comments = (await getComments(task.id)).sort(byDate);
+  const comments = (await api.getComments(task.id)).sort(byDate);
   const commentBlocks: string[] = [];
   for (const c of comments) {
     let block = renderComment(c);
     if (Number(c.reply_count ?? 0) > 0) {
-      const replies = (await getReplies(c.id)).sort(byDate);
+      const replies = (await api.getReplies(c.id)).sort(byDate);
       block += "\n" + replies.map((r) => renderComment(r, "  ")).join("\n");
     }
     commentBlocks.push(await localizeImages(block, assetsDir, used));
