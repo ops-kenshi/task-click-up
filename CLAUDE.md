@@ -15,6 +15,7 @@ Node is installed through nvm. Run `source ~/.nvm/nvm.sh && nvm use 20` first.
 Dependencies point one way: `poller` -> `exporter` -> `clickup`. Only `config.ts` is shared.
 
 - `src/index.ts`: entry point. Starts the poller.
+- `src/lib.ts`: library entry for other programs. No side effects at import; keep it that way.
 - `src/config.ts`: `loadConfig` validates the settings (zod). Nothing reads the environment at import; only `src/index.ts` loads `.env`.
 - `src/clickup/client.ts`: HTTP request, auth, retry on 429
 - `src/clickup/api.ts`: ClickUp API v2 calls (folders, lists, statuses, tasks, tags, comments)

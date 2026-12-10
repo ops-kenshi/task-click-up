@@ -104,13 +104,14 @@ To use the poll loop in your own code, call `createPoller` in `src/poller/poller
 
 Put your task logic in a function of the type `TaskHandler` (in `src/poller/handler.ts`). Then give the function to `runPoller` in `src/index.ts`. The default handler is `createExportHandler`. It calls `exportTask` in `src/exporter/exporter.ts`.
 
-The modules do not read the environment when you import them. `src/index.ts` loads `.env`, calls `loadConfig`, and makes the ClickUp client with `createClient`. Other code can import the modules and give its own configuration.
+The modules do not read the environment when you import them. `src/index.ts` loads `.env`, calls `loadConfig`, and makes the ClickUp client with `createClient`. Other code can import `src/lib.ts` and give its own configuration.
 
 ## Project structure
 
 ```
 src/
   index.ts             Entry point. It starts the poller.
+  lib.ts               Entry point for other programs. It does nothing at import.
   config.ts            Checks the settings (loadConfig). It does not read them at import.
   clickup/
     client.ts          Sends requests to ClickUp. It retries when the rate limit is reached.
