@@ -117,6 +117,12 @@ export function createApi(request: Request) {
       body: JSON.stringify({ comment_text: text, notify_all: false }),
     });
 
+  // Replaces a comment's text.
+  const updateComment = (commentId: string, text: string) =>
+    request(`/comment/${commentId}`, { method: "PUT", body: JSON.stringify({ comment_text: text }) });
+
+  const deleteComment = (commentId: string) => request(`/comment/${commentId}`, { method: "DELETE" });
+
   return {
     resolveFolderId,
     getListIds,
@@ -131,5 +137,7 @@ export function createApi(request: Request) {
     getComments,
     getReplies,
     addComment,
+    updateComment,
+    deleteComment,
   };
 }
